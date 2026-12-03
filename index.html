@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>测测你的星座到底准不准？</title>
-<meta name="description" content="三分钟，三个小实验。答案藏在最后一页。">
+<meta name="description" content="答案藏在最后一页。">
 <style>
 :root{
   --ink:#070b18; --deep:#101a36; --gold:#c9a55c; --gold2:#e6cf97;
@@ -283,7 +283,7 @@ R.result=function(){
   html+='<div class="reveal"><h3>你盲选的那段描述，属于'+SIGNS[A.blind]+'。</h3><p>'+(hit?'<span class="ok">恰好是你的占星星座。</span>':'<span class="no">不是你的占星星座（'+astro+'）。</span>')+
         ' 随机乱选，选中自己星座的概率是 1/12。所有人的命中率究竟比随机高多少？12 月 11 日现场揭晓。</p></div>';
   html+='<div class="reveal"><h3>两道小题的答案</h3><p>同一星座的星星，离地球的距离<strong>差别很大</strong>，有的几十光年，有的上千光年，只是从地球看过去恰好排成了图案。太阳一年经过的星座有 <strong>13 个</strong>。</p></div>';
-  html+='<div class="reveal"><h3>12 月 11 日，来看你的真实星空</h3><p>我们的作品《星辰之外》会在复旦数据可视化课程会议上展出。你的答案，会成为星空里的一个粒子。</p></div>';
+  html+='<div class="reveal"><h3>12 月 11 日，来看你的真实星空</h3><p>我们的作品《星辰之外》会在复旦数据可视化会议上展出。你的答案，会成为星空里的一个粒子。</p></div>';
   if(!A.submitted)html+='<button class="primary" id="sub2">还没提交？复制答案码去提交</button>';
   html+='<button class="ghost" id="again">重新测一次（会清空答案）</button>';
   h(html);
