@@ -171,7 +171,7 @@ function render(){
 var R={};
 R.intro=function(){
   h('<h1>测测你的星座<br>到底准不准？</h1><p class="sub">三分钟，三个小实验。答案藏在最后一页。</p>'+
-    '<p class="hint" style="margin-top:28px">这是复旦大学数据可视化课程小组的作业。测试完全匿名，只问出生的月和日，不收集姓名、学号和联系方式。结果只以汇总统计和匿名散点的形式出现在我们的作品中。你可以随时退出。部分环节的设计意图会在最后揭晓。<br>联系：'+esc(CONTACT)+'</p>'+
+    '<p class="hint" style="margin-top:28px">这是一份数据可视化研究项目。测试完全匿名，只问出生的月和日，不收集姓名、学号和联系方式。结果只以汇总统计和匿名散点的形式出现在我们的作品中。你可以随时退出。部分环节的设计意图会在最后揭晓，希望你玩得开心！<br>联系：'+esc(CONTACT)+'</p>'+
     '<button class="primary" id="go">同意并开始</button><button class="ghost" id="no">不同意</button>');
   document.getElementById('go').onclick=function(){next(0);};
   document.getElementById('no').onclick=function(){h('<h2>没关系，谢谢你来看看。</h2><p class="sub">关闭页面即可，我们没有记录任何信息。</p>');};
