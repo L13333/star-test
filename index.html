@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>测测你的星座到底准不准？</title>
+<meta name="description" content="三分钟，三个小实验。答案藏在最后一页。">
+<style>
+:root{
+  --ink:#070b18; --deep:#101a36; --gold:#c9a55c; --gold2:#e6cf97;
+  --paper:#ece6d4; --mist:#8e96ad; --oph:#a9c6ff; --line:rgba(142,150,173,.22);
+  --serif:"Songti SC","STSong","Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--ink);color:var(--paper);font-family:var(--serif);overflow:hidden}
+#sky{position:fixed;inset:0;z-index:0}
+#app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;
+  padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+#dev{display:none;background:#5a1c1c;color:#ffd9d0;font-size:13px;padding:6px 14px;line-height:1.5}
+header{display:flex;align-items:center;gap:8px;padding:12px 16px 0;min-height:52px}
+#back{background:none;border:0;color:var(--mist);font:inherit;font-size:15px;padding:8px 6px;visibility:hidden}
+#prog{flex:1;height:36px}
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 22px 32px}
+.screen{max-width:560px;margin:0 auto;animation:in .45s ease both}
+@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+h1{font-size:34px;line-height:1.35;font-weight:700;letter-spacing:.02em;margin-top:8vh}
+h2{font-size:24px;line-height:1.5;font-weight:700;margin:14px 0 8px}
+p.sub{color:var(--mist);font-size:16px;line-height:1.8;margin-top:10px}
+.hint{color:var(--mist);font-size:14px;line-height:1.7;margin-top:6px}
+.opts{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+.opt{display:block;width:100%;text-align:left;background:rgba(16,26,54,.62);border:1px solid var(--line);
+  color:var(--paper);font:inherit;font-size:16px;line-height:1.7;padding:14px 16px;border-radius:12px;cursor:pointer;
+  transition:border-color .2s,background .2s}
+.opt:active{background:rgba(201,165,92,.12)}
+.opt.on{border-color:var(--gold);background:rgba(201,165,92,.16)}
+.grid{display:grid;gap:8px;margin-top:22px}
+.g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)} .g7{grid-template-columns:repeat(7,1fr)}
+.cell{background:rgba(16,26,54,.62);border:1px solid var(--line);color:var(--paper);font:inherit;font-size:16px;
+  padding:12px 0;border-radius:10px;cursor:pointer}
+.cell.on{border-color:var(--gold);background:rgba(201,165,92,.18);color:var(--gold2)}
+.cell:disabled{opacity:.25}
+.scale{display:flex;justify-content:space-between;margin-top:34px;gap:6px}
+.dot{flex:1;aspect-ratio:1;max-width:44px;border-radius:50%;border:1px solid var(--gold);background:transparent;
+  color:var(--mist);font:inherit;font-size:14px;cursor:pointer}
+.dot.on{background:var(--gold);color:var(--ink)}
+.ends{display:flex;justify-content:space-between;color:var(--mist);font-size:13px;margin-top:10px}
+.primary{display:block;width:100%;margin-top:28px;background:var(--gold);color:var(--ink);border:0;
+  font:inherit;font-size:18px;font-weight:700;padding:15px;border-radius:999px;cursor:pointer}
+.ghost{display:block;width:100%;margin-top:12px;background:none;border:1px solid var(--line);color:var(--mist);
+  font:inherit;font-size:15px;padding:12px;border-radius:999px;cursor:pointer}
+.oracle{margin-top:20px;border:1px solid var(--gold);outline:1px solid rgba(201,165,92,.3);outline-offset:6px;
+  padding:26px 22px;background:rgba(7,11,24,.6)}
+.oracle h3{text-align:center;color:var(--gold2);font-size:20px}
+.oracle .rule{width:60px;height:1px;background:var(--gold);margin:14px auto 18px}
+.oracle p{font-size:16px;line-height:2;text-align:justify}
+.orbit{width:90px;height:90px;margin:16vh auto 18px;position:relative}
+.orbit i{position:absolute;inset:0;border:1px solid rgba(201,165,92,.4);border-radius:50%}
+.orbit b{position:absolute;width:10px;height:10px;border-radius:50%;background:var(--gold2);top:-5px;left:40px;
+  transform-origin:5px 50px;animation:spin 1.2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.code{margin-top:18px;padding:18px;border:1px dashed var(--gold);border-radius:12px;text-align:center;
+  font-size:22px;letter-spacing:.08em;color:var(--gold2);word-break:break-all;user-select:all;-webkit-user-select:all}
+.big{font-size:44px;font-weight:700;color:var(--gold2);margin-top:6px}
+.big.oph{color:var(--oph)}
+.reveal{border-top:1px solid var(--line);padding:22px 0 4px;margin-top:22px}
+.reveal h3{font-size:19px;line-height:1.6}
+.reveal p{color:var(--mist);font-size:15px;line-height:1.85;margin-top:8px}
+.reveal p strong{color:var(--paper);font-weight:700}
+.ok{color:var(--gold2)} .no{color:#e3a08f}
+.toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0));transform:translateX(-50%);
+  background:rgba(236,230,212,.95);color:var(--ink);padding:10px 18px;border-radius:999px;font-size:14px;z-index:9;
+  opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){.screen{animation:none}.orbit b{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div id="app">
+  <div id="dev"></div>
+  <header><button id="back" aria-label="上一题">‹ 上一题</button><svg id="prog" aria-hidden="true"></svg></header>
+  <main id="main"></main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+/* ============ 需要你们修改的配置 ============ */
+// 1) 接收答案码的问卷星问卷链接（只有一道填空题“请粘贴你的答案码”）
+var WJX_URL = 'https://v.wjx.cn/vm/rXZ8uCw.aspx';
+// 2) 大五人格题目：请换成李金德（2013）TIPI-C 中文版原题，换完把 TIPI_VERIFIED 改成 true
+var TIPI_VERIFIED = true;
+var TIPI_ITEMS = [
+  '外向的，精力充沛的',      // 1 外向性 正向
+  '爱挑剔的，好与人争执的',  // 2 宜人性 反向
+  '可靠的，自律的',          // 3 尽责性 正向
+  '焦虑的，容易心烦的',      // 4 情绪稳定性 反向
+  '乐于接受新鲜事物的，思维复杂的',// 5 开放性 正向
+  '内敛的，安静的',          // 6 外向性 反向
+  '有同情心的，温暖的',      // 7 宜人性 正向
+  '无条理的，粗心大意的',    // 8 尽责性 反向
+  '冷静的，情绪稳定的',      // 9 情绪稳定性 正向
+  '循规蹈矩的，缺乏创造力的'     // 10 开放性 反向
+];
+var CONTACT = '26210980007@m.fudan.edu.cn';
+/* ============================================ */
+
+var SIGNS = ['白羊座','金牛座','双子座','巨蟹座','狮子座','处女座','天秤座','天蝎座','射手座','摩羯座','水瓶座','双鱼座'];
+var BLIND = [
+  '做事凭直觉先行动，喜欢第一个尝试新东西；热情来得快，耐心却不太多，不喜欢等待和拖延。',
+  '偏爱稳定和熟悉的节奏，重视舒适的生活和实实在在的东西；做决定慢，但一旦认定就很难改变。',
+  '好奇心强，兴趣换得很快，喜欢聊天和交换信息；同一时间常常想着好几件事，讨厌一成不变。',
+  '很在意家人和亲近的朋友，容易被情绪感染；对人有很强的保护欲，受伤后会先把自己藏起来。',
+  '喜欢被关注和认可，在人群中自然地站到中间；慷慨大方，也很在乎面子和别人对自己的评价。',
+  '注意细节，习惯把事情安排得井井有条；对自己和别人要求都高，常常忍不住指出可以改进的地方。',
+  '在意关系的和谐，不喜欢冲突；审美敏感，做选择时总想权衡各方，因此常常犹豫不决。',
+  '感情深而不轻易外露，对人对事都想看透本质；信任来得慢，一旦被背叛很难原谅。',
+  '向往自由和远方，乐观直接，说话有时不太顾忌；讨厌被约束，喜欢探索新的想法和地方。',
+  '目标明确，愿意为长远计划吃苦；行事务实稳重，不太表露情绪，重视责任和成就。',
+  '想法独特，喜欢和别人不一样；看重独立和理念，和人相处友好但保持一定距离。',
+  '想象力丰富，容易共情别人的感受；常常沉浸在自己的世界里，面对现实问题时有点逃避。'
+];
+var READING = '你属于外表随和、内心有主见的类型，熟悉的人会觉得你比第一印象更有趣。你在乎朋友的看法，但不会因此改变真正重要的决定。状态好时你行动力很强，压力大时又容易拖延、反复思考。你对未来有不少想法，其中一些还没有找到合适的时机去实现。最近的你，可能正处在一个需要做出选择的阶段。';
+// 占星日期（起始月日）
+var ASTRO = [[3,21,0],[4,20,1],[5,21,2],[6,22,3],[7,23,4],[8,23,5],[9,23,6],[10,24,7],[11,23,8],[12,22,9],[1,20,10],[2,19,11]];
+// 太阳真实所在星座（2026 年，IAU 边界计算），名称与天数
+var TRUE = [[1,20,'摩羯座',28],[2,17,'水瓶座',24],[3,13,'双鱼座',37],[4,19,'白羊座',26],[5,15,'金牛座',38],[6,22,'双子座',29],
+            [7,21,'巨蟹座',21],[8,11,'狮子座',37],[9,17,'处女座',45],[11,1,'天秤座',23],[11,24,'天蝎座',7],[12,1,'蛇夫座',18],[12,19,'射手座',32]];
+function lookup(tbl,m,d){var md=m*100+d,best=null,maxE=null;
+  for(var i=0;i<tbl.length;i++){var s=tbl[i][0]*100+tbl[i][1];if(s<=md&&(!best||s>best[0]*100+best[1]))best=tbl[i];
+    if(!maxE||s>maxE[0]*100+maxE[1])maxE=tbl[i];}
+  return best||maxE;}
+function astroSign(m,d){return lookup(ASTRO,m,d)[2];}
+function trueSign(m,d){var r=lookup(TRUE,m,d);return {name:r[2],days:r[3]};}
+
+/* ---------- 状态 ---------- */
+var CHANNEL = /[?&]booth=1/.test(location.search) ? 2 : 1;
+var A = {}; var step = 0;
+var KEY='xcq-v1';
+function save(){try{localStorage.setItem(KEY,JSON.stringify({A:A,step:step}))}catch(e){}}
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){A=s.A||{};step=s.step||0;}}catch(e){}}
+function shuffled(n){var a=[];for(var i=0;i<n;i++)a.push(i);for(i=n-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+/* ---------- 题目流程 ---------- */
+var TIPI_SCREENS=[];
+(function(){for(var i=0;i<10;i++){TIPI_SCREENS.push({id:'tipi'+(i+1),type:'tipi',idx:i});if(i===5)TIPI_SCREENS.push({id:'attention',type:'tipi',idx:-1});}})();
+var STEPS=[{id:'intro',type:'intro'},{id:'month',type:'month'},{id:'day',type:'day'},{id:'self',type:'self'},
+  {id:'blind',type:'blind'},{id:'barnum',type:'barnum'}].concat(TIPI_SCREENS).concat([
+  {id:'stereo_extra',type:'signgrid',q:'你觉得哪个星座的人最外向？'},
+  {id:'stereo_emo',type:'signgrid',q:'你觉得哪个星座的人最情绪化？'},
+  {id:'quiz_dist',type:'choice',q:'同一个星座里的几颗星星，离地球的距离大致相同吗？',opts:['是的，它们离得很近，所以连成了图案','不是，它们离地球的远近差别很大','不确定']},
+  {id:'quiz_count',type:'choice',q:'一年中太阳在天空中经过的星座，一共有几个？',opts:['12 个','13 个','不确定']},
+  {id:'belief',type:'likert5',q:'你多大程度上相信星座能反映一个人的性格？',ends:['完全不信','非常相信']},
+  {id:'freq',type:'choice',q:'你多久看一次星座运势或星座分析？',opts:['几乎每天','每周几次','偶尔看看','从来不看']},
+  {id:'submit',type:'submit'},{id:'result',type:'result'}]);
+var QCOUNT = STEPS.length-3; // 不含 intro / submit / result
+
+/* ---------- 渲染工具 ---------- */
+var main=document.getElementById('main');
+function h(html){main.innerHTML='<div class="screen">'+html+'</div>';main.scrollTop=0;}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]});}
+function next(delay){setTimeout(function(){step++;save();render();},delay||260);}
+function bindOpts(sel,cb){var els=main.querySelectorAll(sel);for(var i=0;i<els.length;i++){(function(el){el.onclick=function(){
+  var sib=main.querySelectorAll(sel);for(var k=0;k<sib.length;k++)sib[k].classList.remove('on');el.classList.add('on');cb(el);};})(els[i]);}}
+
+function render(){
+  var s=STEPS[step]; if(!s){step=0;s=STEPS[0];}
+  document.getElementById('back').style.visibility=(step>0&&s.type!=='result')?'visible':'hidden';
+  drawProgress();
+  var f=R[s.type]; f(s);
+}
+var R={};
+R.intro=function(){
+  h('<h1>测测你的星座<br>到底准不准？</h1><p class="sub">三分钟，三个小实验。答案藏在最后一页。</p>'+
+    '<p class="hint" style="margin-top:28px">这是复旦大学数据可视化课程小组的作业。测试完全匿名，只问出生的月和日，不收集姓名、学号和联系方式。结果只以汇总统计和匿名散点的形式出现在我们的作品中。你可以随时退出。部分环节的设计意图会在最后揭晓。<br>联系：'+esc(CONTACT)+'</p>'+
+    '<button class="primary" id="go">同意并开始</button><button class="ghost" id="no">不同意</button>');
+  document.getElementById('go').onclick=function(){next(0);};
+  document.getElementById('no').onclick=function(){h('<h2>没关系，谢谢你来看看。</h2><p class="sub">关闭页面即可，我们没有记录任何信息。</p>');};
+};
+R.month=function(){
+  var g='';for(var m=1;m<=12;m++)g+='<button class="cell'+(A.month===m?' on':'')+'" data-v="'+m+'">'+m+' 月</button>';
+  h('<h2>先告诉我们，你是哪一天来到地球的。</h2><p class="hint">只需要月和日，不问年份。</p><div class="grid g4">'+g+'</div>');
+  bindOpts('.cell',function(el){var v=+el.dataset.v;if(A.month!==v)A.day=null;A.month=v;next();});
+};
+R.day=function(){
+  var dim=[31,29,31,30,31,30,31,31,30,31,30,31][A.month-1]; var g='';
+  for(var d=1;d<=31;d++)g+='<button class="cell'+(A.day===d?' on':'')+'" data-v="'+d+'"'+(d>dim?' disabled':'')+'>'+d+'</button>';
+  h('<h2>'+A.month+' 月的哪一天？</h2><div class="grid g7">'+g+'</div>');
+  bindOpts('.cell:not([disabled])',function(el){A.day=+el.dataset.v;next();});
+};
+R.self=function(){
+  var g='';for(var i=0;i<12;i++)g+='<button class="cell'+(A.self===i?' on':'')+'" data-v="'+i+'">'+SIGNS[i]+'</button>';
+  g+='<button class="cell'+(A.self===12?' on':'')+'" data-v="12" style="grid-column:span 3">不确定 / 不知道</button>';
+  h('<h2>你是什么星座？</h2><div class="grid g3">'+g+'</div>');
+  bindOpts('.cell',function(el){A.self=+el.dataset.v;next();});
+};
+R.blind=function(){
+  if(!A.blindOrder)A.blindOrder=shuffled(12);
+  var o='';for(var k=0;k<12;k++){var i=A.blindOrder[k];o+='<button class="opt'+(A.blind===i?' on':'')+'" data-v="'+i+'">'+BLIND[i]+'</button>';}
+  h('<h2>十二段性格描述，名字都被藏起来了。</h2><p class="hint">凭第一感觉，选出最像你的那一段。</p><div class="opts">'+o+'</div>');
+  bindOpts('.opt',function(el){A.blind=+el.dataset.v;next(320);});
+};
+R.barnum=function(){
+  function card(){
+    var d='';for(var v=1;v<=5;v++)d+='<button class="dot'+(A.barnum===v?' on':'')+'" data-v="'+v+'">'+v+'</button>';
+    h('<p class="hint">根据你的生日，我们为你生成了专属解读：</p><div class="oracle"><h3>你的专属星座解读</h3><div class="rule"></div><p>'+READING+'</p></div>'+
+      '<h2 style="margin-top:28px;font-size:19px">这段解读和你本人有多符合？</h2><div class="scale">'+d+'</div><div class="ends"><span>完全不符合</span><span>非常符合</span></div>');
+    bindOpts('.dot',function(el){A.barnum=+el.dataset.v;next(320);});
+  }
+  if(A._barnumSeen){card();return;}
+  h('<div class="orbit"><i></i><b></b></div><p class="sub" style="text-align:center">正在读取 '+A.month+' 月 '+A.day+' 日的星盘……</p>');
+  setTimeout(function(){A._barnumSeen=true;card();},1800);
+};
+R.tipi=function(s){
+  var key=s.id, isAtt=s.idx<0;
+  var label=isAtt?'为了确认你在认真作答，本题请选择“比较同意”（6）。':TIPI_ITEMS[s.idx];
+  var d='';for(var v=1;v<=7;v++)d+='<button class="dot'+(A[key]===v?' on':'')+'" data-v="'+v+'">'+v+'</button>';
+  var n=isAtt?'':'<p class="hint">关于你的十个词 · 第 '+(s.idx+1)+' 个</p>';
+  h(n+'<h2>我认为自己是：<br><span style="color:var(--gold2)">'+esc(label)+'</span></h2>'+
+    '<div class="scale">'+d+'</div><div class="ends"><span>非常不同意</span><span>中立</span><span>非常同意</span></div>');
+  bindOpts('.dot',function(el){A[key]=+el.dataset.v;next(240);});
+};
+R.signgrid=function(s){
+  if(!A['ord_'+s.id])A['ord_'+s.id]=shuffled(12);
+  var g='';for(var k=0;k<12;k++){var i=A['ord_'+s.id][k];g+='<button class="cell'+(A[s.id]===i?' on':'')+'" data-v="'+i+'">'+SIGNS[i]+'</button>';}
+  h('<h2>'+s.q+'</h2><div class="grid g3">'+g+'</div>');
+  bindOpts('.cell',function(el){A[s.id]=+el.dataset.v;next();});
+};
+R.choice=function(s){
+  var o='';for(var i=0;i<s.opts.length;i++)o+='<button class="opt'+(A[s.id]===i+1?' on':'')+'" data-v="'+(i+1)+'">'+s.opts[i]+'</button>';
+  h('<h2>'+s.q+'</h2><div class="opts">'+o+'</div>');
+  bindOpts('.opt',function(el){A[s.id]=+el.dataset.v;next();});
+};
+R.likert5=function(s){
+  var d='';for(var v=1;v<=5;v++)d+='<button class="dot'+(A[s.id]===v?' on':'')+'" data-v="'+v+'">'+v+'</button>';
+  h('<h2>'+s.q+'</h2><div class="scale">'+d+'</div><div class="ends"><span>'+s.ends[0]+'</span><span>'+s.ends[1]+'</span></div>');
+  bindOpts('.dot',function(el){A[s.id]=+el.dataset.v;next();});
+};
+
+/* ---------- 答案码 ---------- */
+var ALPH='0123456789ABCDEFGHJKLMNPQRSTUVWXYZ'; // 34 个字符，去掉 I 和 O
+function encode(){
+  var v=[A.month,A.day,A.self,A.blind,A.barnum];
+  for(var i=1;i<=10;i++)v.push(A['tipi'+i]);
+  v.push(A.attention,A.stereo_extra,A.stereo_emo,A.quiz_dist,A.quiz_count,A.belief,A.freq,CHANNEL);
+  var body='',sum=0;
+  for(i=0;i<v.length;i++){var x=v[i];if(x==null||x<0||x>33)return null;body+=ALPH[x];sum+=(i+1)*(x+1);}
+  sum%=34*34; body+=ALPH[Math.floor(sum/34)]+ALPH[sum%34];
+  var code='S1'+body; return code.replace(/(.{5})/g,'$1-').replace(/-$/,'');
+}
+function copyText(t){
+  if(navigator.clipboard&&window.isSecureContext){return navigator.clipboard.writeText(t).then(function(){return true},function(){return legacy(t)});}
+  return Promise.resolve(legacy(t));
+  function legacy(t){var ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);var ok=false;try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(ta);return ok;}
+}
+function toast(t){var el=document.getElementById('toast');el.textContent=t;el.classList.add('show');setTimeout(function(){el.classList.remove('show')},1800);}
+
+R.submit=function(){
+  var code=encode();
+  if(!code){h('<h2>有题目还没作答</h2><p class="sub">请点“上一题”返回检查。</p>');return;}
+  h('<h2>最后一步：提交你的答案码</h2><p class="hint">点下面的按钮，答案码会自动复制，并跳转到问卷星。在那里<strong>长按粘贴、点提交</strong>就完成了。提交后返回本页，就能看到全部揭晓。</p>'+
+    '<div class="code" id="code">'+code+'</div><p class="hint" style="text-align:center">如果没复制成功，可以长按上面的答案码手动复制。</p>'+
+    '<button class="primary" id="cp">复制答案码，去提交</button><button class="ghost" id="seen">我已提交，查看揭晓</button>');
+  document.getElementById('cp').onclick=function(){
+    copyText(code).then(function(ok){
+      toast(ok?'已复制答案码':'请长按答案码手动复制');
+      A.submitted=true;save();
+      if(!WJX_URL){toast('开发提示：WJX_URL 还没设置');return;}
+      setTimeout(function(){location.href=WJX_URL;},ok?700:1800);
+    });
+  };
+  document.getElementById('seen').onclick=function(){next(0);};
+};
+R.result=function(){
+  var astro=SIGNS[astroSign(A.month,A.day)], tr=trueSign(A.month,A.day), same=(astro===tr.name);
+  var hit=(A.blind===astroSign(A.month,A.day));
+  var html='<p class="hint">'+A.month+' 月 '+A.day+' 日出生的你</p>'+
+    '<p class="sub" style="margin-top:4px">占星说你是 '+astro+'，可那天太阳其实在</p><div class="big'+(tr.name==='蛇夫座'?' oph':'')+'">'+tr.name+'</div>';
+  html+= same ? '<p class="hint">这次占星和天空碰巧一致。但对很多人来说，两者已经错开了。</p>'
+              : '<p class="hint">由于地球自转轴缓慢摆动（岁差），两千多年前定下的星座日期，如今已和太阳的真实位置错开了将近一个月。</p>';
+  if(tr.name==='蛇夫座')html+='<p class="hint" style="color:var(--oph)">蛇夫座是太阳每年都会经过、占星却不提的第 13 个星座。</p>';
+  html+='<div class="reveal"><h3>那段“专属解读”，所有人看到的都一样。</h3><p>你给它打了 <strong>'+A.barnum+' 分</strong>（满分 5 分）。它刻意写成了对大多数人都成立的句子，觉得准，正是心理学上的“巴纳姆效应”。</p></div>';
+  html+='<div class="reveal"><h3>你盲选的那段描述，属于'+SIGNS[A.blind]+'。</h3><p>'+(hit?'<span class="ok">恰好是你的占星星座。</span>':'<span class="no">不是你的占星星座（'+astro+'）。</span>')+
+        ' 随机乱选，选中自己星座的概率是 1/12。所有人的命中率究竟比随机高多少？12 月 11 日现场揭晓。</p></div>';
+  html+='<div class="reveal"><h3>两道小题的答案</h3><p>同一星座的星星，离地球的距离<strong>差别很大</strong>，有的几十光年，有的上千光年，只是从地球看过去恰好排成了图案。太阳一年经过的星座有 <strong>13 个</strong>。</p></div>';
+  html+='<div class="reveal"><h3>12 月 11 日，来看你的真实星空</h3><p>我们的作品《星辰之外》会在复旦数据可视化课程会议上展出。你的答案，会成为星空里的一个粒子。</p></div>';
+  if(!A.submitted)html+='<button class="primary" id="sub2">还没提交？复制答案码去提交</button>';
+  html+='<button class="ghost" id="again">重新测一次（会清空答案）</button>';
+  h(html);
+  var s2=document.getElementById('sub2');if(s2)s2.onclick=function(){step=STEPS.length-2;save();render();};
+  document.getElementById('again').onclick=function(){if(confirm('确定清空答案重新开始吗？')){A={};step=0;save();render();}};
+};
+
+/* ---------- 进度星座 ---------- */
+function drawProgress(){
+  var svg=document.getElementById('prog'),W=svg.clientWidth||300,H=36,n=QCOUNT,cur=Math.max(0,Math.min(n,step-1));
+  var s=STEPS[step];if(s.type==='intro'){svg.innerHTML='';return;}
+  if(s.type==='submit'||s.type==='result')cur=n;
+  var pts=[];for(var i=0;i<n;i++){var x=6+i*(W-12)/(n-1);var y=H/2+Math.sin(i*1.7)*7;pts.push([x,y]);}
+  var out='';for(i=1;i<cur;i++)out+='<line x1="'+pts[i-1][0]+'" y1="'+pts[i-1][1]+'" x2="'+pts[i][0]+'" y2="'+pts[i][1]+'" stroke="#c9a55c" stroke-opacity=".6" stroke-width="1"/>';
+  for(i=0;i<n;i++){var lit=i<cur;out+='<circle cx="'+pts[i][0]+'" cy="'+pts[i][1]+'" r="'+(lit?2.6:1.6)+'" fill="'+(lit?'#e6cf97':'#5b6480')+'"/>';}
+  svg.innerHTML=out;
+}
+
+/* ---------- 星空背景 ---------- */
+(function(){
+  var c=document.getElementById('sky'),g=c.getContext('2d'),stars=[],dpr=Math.min(window.devicePixelRatio||1,2);
+  function size(){c.width=innerWidth*dpr;c.height=innerHeight*dpr;c.style.width=innerWidth+'px';c.style.height=innerHeight+'px';
+    stars=[];var n=Math.round(innerWidth*innerHeight/2600);
+    for(var i=0;i<n;i++){var m=Math.pow(Math.random(),3);var t=Math.random();
+      stars.push({x:Math.random()*c.width,y:Math.random()*c.height,r:(.4+m*1.8)*dpr,a:.25+m*.7,p:Math.random()*6.28,
+        col:t<.15?'255,214,170':t<.3?'190,210,255':'240,240,250'});}}
+  function frame(ts){
+    var grd=g.createRadialGradient(c.width*.7,c.height*.08,0,c.width*.7,c.height*.08,c.height*1.1);
+    grd.addColorStop(0,'#18234a');grd.addColorStop(.4,'#101a36');grd.addColorStop(1,'#070b18');
+    g.fillStyle=grd;g.fillRect(0,0,c.width,c.height);
+    for(var i=0;i<stars.length;i++){var s=stars[i];var tw=.75+.25*Math.sin(ts/900+s.p);
+      g.fillStyle='rgba('+s.col+','+(s.a*tw)+')';g.beginPath();g.arc(s.x,s.y,s.r,0,6.283);g.fill();}
+    if(!reduce)requestAnimationFrame(frame);
+  }
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  size();addEventListener('resize',size);requestAnimationFrame(frame);
+})();
+
+/* ---------- 启动 ---------- */
+document.getElementById('back').onclick=function(){if(step>0){step--;var s=STEPS[step];if(s.type==='barnum')A._barnumSeen=true;save();render();}};
+(function(){var msgs=[];if(!TIPI_VERIFIED)msgs.push('TIPI 题目还是临时翻译，发布前请替换为 TIPI-C 原题');if(!WJX_URL)msgs.push('WJX_URL 还没填');
+  if(msgs.length){var d=document.getElementById('dev');d.style.display='block';d.textContent='开发提示：'+msgs.join('；');}})();
+load();render();
+</script>
+</body>
+</html>
